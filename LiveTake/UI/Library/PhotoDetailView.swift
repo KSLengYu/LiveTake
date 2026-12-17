@@ -5,6 +5,7 @@ import AVKit
 struct PhotoDetailView: View {
     let asset: PHAsset
     @ObservedObject var store: PhotoLibraryStore
+    @EnvironmentObject private var appState: AppState
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -18,6 +19,7 @@ struct PhotoDetailView: View {
     @State private var showDeleteConfirm = false
     @State private var shareImage: UIImage?
     @State private var zoomScale: CGFloat = 1.0
+    @State private var committedZoomScale: CGFloat = 1.0
     @State private var isFavorite: Bool
 
     init(asset: PHAsset, store: PhotoLibraryStore) {
@@ -34,51 +36,83 @@ struct PhotoDetailView: View {
         ZStack {
             Color(.systemBackground).ignoresSafeArea()
 
-            mediaStage
+            GeometryReader { proxy in
+                mediaStage
+                    .frame(width: proxy.size.width, height: proxy.size.height)
+                    .clipped()
+            }
 
-            VStack {
-                Spacer()
-                if let exifSummary, exifSummary.hasCameraExposureInfo {
-                    Button {
-                        showInspector = true
-                    } label: {
-                        Group {
-                            if dynamicTypeSize.isAccessibilitySize {
-                                VStack(alignment: .leading, spacing: 6) {
-                                    HStack(spacing: 8) {
-                                        Image(systemName: "camera.aperture")
-                                            .foregroundStyle(.secondary)
-                                        Text(exifSummary.cameraTitle)
-                                            .font(.caption.weight(.medium))
-                                            .lineLimit(2)
-                                    }
-                                    EXIFBadgeStrip(summary: exifSummary)
-                                }
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                            } else {
-                                HStack(spacing: 10) {
-                                    Image(systemName: "camera.aperture")
-                                        .foregroundStyle(.secondary)
-                                    Text(exifSummary.cameraTitle)
-                                        .font(.caption.weight(.medium))
-                                        .lineLimit(1)
-                                    Spacer(minLength: 4)
-                                    EXIFBadgeStrip(summary: exifSummary)
-                                }
+            if zoomScale > 1.05 {
+                VStack {
+                    HStack {
+                        Spacer()
+                        Button {
+                            withAnimation(reduceMotion ? nil : .spring(response: 0.25, dampingFraction: 0.85)) {
+                                zoomScale = 1.0
+                                committedZoomScale = 1.0
                             }
+                        } label: {
+                            Label("还原缩放", systemImage: "arrow.down.right.and.arrow.up.left")
+                                .font(.caption.weight(.medium))
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 6)
+                                .background(.regularMaterial, in: Capsule())
                         }
-                        .frame(minHeight: DesignTokens.minTapTarget)
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 8)
-                        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                        .padding(.horizontal, 16)
-                        .padding(.bottom, 8)
+                        .buttonStyle(.plain)
+                        .padding(12)
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("查看完整相机与位置信息")
+                    Spacer()
                 }
             }
         }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if let exifSummary {
+                Button {
+                    showInspector = true
+                } label: {
+                    Group {
+                        if dynamicTypeSize.isAccessibilitySize {
+                            VStack(alignment: .leading, spacing: 6) {
+                                HStack(spacing: 8) {
+                                    DeviceBadgeView(
+                                        device: exifSummary.normalizedDevice,
+                                        style: appState.deviceIconStyle,
+                                        size: 36
+                                    )
+                                    Text(exifSummary.cameraTitle)
+                                        .font(.caption.weight(.medium))
+                                        .lineLimit(2)
+                                }
+                                EXIFBadgeStrip(summary: exifSummary)
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        } else {
+                            HStack(spacing: 10) {
+                                DeviceBadgeView(
+                                    device: exifSummary.normalizedDevice,
+                                    style: appState.deviceIconStyle,
+                                    size: 36
+                                )
+                                Text(exifSummary.cameraTitle)
+                                    .font(.caption.weight(.medium))
+                                    .lineLimit(1)
+                                Spacer(minLength: 4)
+                                EXIFBadgeStrip(summary: exifSummary)
+                            }
+                        }
+                    }
+                    .frame(minHeight: DesignTokens.minTapTarget)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 8)
+                    .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 6)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("查看完整相机与位置信息")
+            }
+        }
+        .toolbar(.hidden, for: .tabBar)
         .navigationTitle(formattedHeaderDate)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -91,6 +125,15 @@ struct PhotoDetailView: View {
                             Image(systemName: isPlayingLive ? "livephoto.play" : "livephoto")
                         }
                         .accessibilityLabel(isPlayingLive ? "停止播放实况" : "播放实况")
+                    }
+
+                    if asset.mediaType != .video {
+                        Button {
+                            appState.openMetadataEditor(for: asset)
+                        } label: {
+                            Image(systemName: "slider.horizontal.3")
+                        }
+                        .accessibilityLabel("编辑 HEIF 与 EXIF 信息")
                     }
 
                     Button {
@@ -139,7 +182,16 @@ struct PhotoDetailView: View {
         .sheet(isPresented: $showInspector) {
             EXIFInspectorSheet(
                 asset: asset,
-                summary: exifSummary ?? EXIFSummary(pixelWidth: asset.pixelWidth, pixelHeight: asset.pixelHeight, dateTaken: asset.creationDate)
+                summary: exifSummary ?? EXIFSummary(
+                    pixelWidth: asset.pixelWidth,
+                    pixelHeight: asset.pixelHeight,
+                    dateTaken: asset.creationDate,
+                    isVideo: asset.mediaType == .video
+                ),
+                iconStyle: appState.deviceIconStyle,
+                onEditMetadata: asset.mediaType != .video ? {
+                    appState.openMetadataEditor(for: asset)
+                } : nil
             )
             .presentationDetents([.medium, .large])
             .presentationDragIndicator(.visible)
@@ -153,7 +205,7 @@ struct PhotoDetailView: View {
             }
             Button("取消", role: .cancel) {}
         }
-        .task {
+        .task(id: asset.localIdentifier) {
             await loadMedia()
         }
         .onDisappear {
@@ -168,13 +220,10 @@ struct PhotoDetailView: View {
                 .ignoresSafeArea(edges: .horizontal)
         } else if isLive, let livePhoto {
             LivePhotoPlayerView(livePhoto: livePhoto, isPlaying: $isPlayingLive)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .scaleEffect(zoomScale)
                 .gesture(magnificationGesture)
-                .onTapGesture(count: 2) {
-                    withAnimation(reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.85)) {
-                        zoomScale = zoomScale > 1.1 ? 1.0 : 2.0
-                    }
-                }
+                .simultaneousGesture(doubleTapZoomGesture)
                 .overlay(alignment: .topLeading) {
                     if !isPlayingLive {
                         Label("长按播放实况", systemImage: "livephoto")
@@ -189,28 +238,43 @@ struct PhotoDetailView: View {
             Image(uiImage: stillImage)
                 .resizable()
                 .scaledToFit()
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .scaleEffect(zoomScale)
                 .gesture(magnificationGesture)
-                .onTapGesture(count: 2) {
-                    withAnimation(reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.85)) {
-                        zoomScale = zoomScale > 1.1 ? 1.0 : 2.0
-                    }
-                }
+                .simultaneousGesture(doubleTapZoomGesture)
         } else {
             ProgressView("正在加载原图…")
         }
     }
 
+    private var doubleTapZoomGesture: some Gesture {
+        TapGesture(count: 2)
+            .onEnded {
+                withAnimation(reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.85)) {
+                    if zoomScale > 1.1 {
+                        zoomScale = 1.0
+                        committedZoomScale = 1.0
+                    } else {
+                        zoomScale = 2.0
+                        committedZoomScale = 2.0
+                    }
+                }
+            }
+    }
+
     private var magnificationGesture: some Gesture {
         MagnifyGesture()
             .onChanged { value in
-                zoomScale = max(1.0, min(4.0, value.magnification))
+                zoomScale = max(1.0, min(4.0, committedZoomScale * value.magnification))
             }
             .onEnded { _ in
-                if zoomScale < 1.05 {
+                if zoomScale < 1.08 {
                     withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) {
                         zoomScale = 1.0
+                        committedZoomScale = 1.0
                     }
+                } else {
+                    committedZoomScale = zoomScale
                 }
             }
     }
@@ -223,6 +287,8 @@ struct PhotoDetailView: View {
     }
 
     private func loadMedia() async {
+        zoomScale = 1.0
+        committedZoomScale = 1.0
         async let exifTask = store.inspectFullEXIF(for: asset)
         if asset.mediaType == .video {
             let options = PHVideoRequestOptions()

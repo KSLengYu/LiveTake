@@ -1,40 +1,63 @@
 import SwiftUI
 import Photos
 
-struct PhotoGridCell: View {
+struct PhotoGridCell: View, Equatable {
     let asset: PHAsset
-    @ObservedObject var store: PhotoLibraryStore
+    let store: PhotoLibraryStore
+    let targetPixelSize: CGFloat
     var isSelecting: Bool = false
     var isSelected: Bool = false
+
     @State private var thumbnail: UIImage?
+    @State private var requestID: PHImageRequestID = PHInvalidImageRequestID
+
+    static func == (lhs: PhotoGridCell, rhs: PhotoGridCell) -> Bool {
+        lhs.asset.localIdentifier == rhs.asset.localIdentifier
+            && lhs.asset.isFavorite == rhs.asset.isFavorite
+            && lhs.isSelecting == rhs.isSelecting
+            && lhs.isSelected == rhs.isSelected
+            && lhs.targetPixelSize == rhs.targetPixelSize
+    }
+
+    init(
+        asset: PHAsset,
+        store: PhotoLibraryStore,
+        targetPixelSize: CGFloat = 240,
+        isSelecting: Bool = false,
+        isSelected: Bool = false
+    ) {
+        self.asset = asset
+        self.store = store
+        self.targetPixelSize = targetPixelSize
+        self.isSelecting = isSelecting
+        self.isSelected = isSelected
+        _thumbnail = State(initialValue: store.cachedThumbnail(for: asset.localIdentifier))
+    }
 
     private var isLive: Bool {
         asset.mediaSubtypes.contains(.photoLive)
     }
 
     var body: some View {
-        GeometryReader { geo in
-            ZStack(alignment: .bottomTrailing) {
+        Color(.secondarySystemFill)
+            .aspectRatio(1, contentMode: .fit)
+            .overlay {
                 if let thumbnail {
                     Image(uiImage: thumbnail)
                         .resizable()
                         .scaledToFill()
-                        .frame(width: geo.size.width, height: geo.size.width)
-                        .clipped()
-                } else {
-                    Rectangle()
-                        .fill(Color(.secondarySystemFill))
-                        .frame(width: geo.size.width, height: geo.size.width)
                 }
-
-                // Subtle corner badges
+            }
+            .clipped()
+            .overlay {
                 VStack {
                     HStack {
                         if isLive {
                             Image(systemName: "livephoto")
                                 .font(.caption2.weight(.semibold))
                                 .foregroundStyle(.white)
-                                .shadow(color: .black.opacity(0.6), radius: 2, x: 0, y: 1)
+                                .padding(3)
+                                .background(Color.black.opacity(0.42), in: Circle())
                                 .padding(5)
                         }
                         Spacer()
@@ -42,7 +65,8 @@ struct PhotoGridCell: View {
                             Image(systemName: "heart.fill")
                                 .font(.caption2)
                                 .foregroundStyle(.white)
-                                .shadow(color: .black.opacity(0.6), radius: 2, x: 0, y: 1)
+                                .padding(3)
+                                .background(Color.black.opacity(0.42), in: Circle())
                                 .padding(5)
                         }
                     }
@@ -55,10 +79,9 @@ struct PhotoGridCell: View {
                                 .foregroundStyle(isSelected ? Color.accentColor : Color.white)
                                 .background(
                                     Circle()
-                                        .fill(isSelected ? Color.white : Color.black.opacity(0.25))
+                                        .fill(isSelected ? Color.white : Color.black.opacity(0.28))
                                         .padding(2)
                                 )
-                                .shadow(color: .black.opacity(0.35), radius: 2, x: 0, y: 1)
                                 .padding(6)
                         } else if asset.mediaType == .video {
                             Text(formatDuration(asset.duration))
@@ -71,26 +94,36 @@ struct PhotoGridCell: View {
                         }
                     }
                 }
-
+            }
+            .overlay {
                 if isSelecting && isSelected {
                     Color.black.opacity(0.2)
                         .allowsHitTesting(false)
                 }
             }
+            .contentShape(Rectangle())
             .onAppear {
-                guard thumbnail == nil else { return }
-                let scale = UIScreen.main.scale
-                let px = max(200, geo.size.width * scale)
-                store.requestThumbnail(for: asset, targetSize: CGSize(width: px, height: px)) { img in
-                    self.thumbnail = img
+                if thumbnail == nil, let cached = store.cachedThumbnail(for: asset.localIdentifier) {
+                    thumbnail = cached
+                    return
+                }
+                guard thumbnail == nil, requestID == PHInvalidImageRequestID else { return }
+                let px = max(180, targetPixelSize)
+                requestID = store.requestThumbnail(for: asset, targetSize: CGSize(width: px, height: px)) { img in
+                    if let img {
+                        self.thumbnail = img
+                    }
                 }
             }
-        }
-        .aspectRatio(1, contentMode: .fit)
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(accessibilityTitle)
-        .accessibilityAddTraits(.isButton)
+            .onDisappear {
+                if requestID != PHInvalidImageRequestID {
+                    store.cancelThumbnailRequest(requestID)
+                    requestID = PHInvalidImageRequestID
+                }
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(accessibilityTitle)
+            .accessibilityAddTraits(.isButton)
     }
 
     private var accessibilityTitle: String {

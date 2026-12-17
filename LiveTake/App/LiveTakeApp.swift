@@ -34,6 +34,12 @@ struct RootTabView: View {
                 }
                 .tag(AppTab.importHub)
 
+            MetadataEditorView()
+                .tabItem {
+                    Label("编辑", systemImage: "slider.horizontal.3")
+                }
+                .tag(AppTab.editor)
+
             SettingsView()
                 .tabItem {
                     Label("设置", systemImage: "gearshape")

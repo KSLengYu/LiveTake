@@ -28,6 +28,13 @@ private struct LibraryContentView: View {
         Array(repeating: GridItem(.flexible(), spacing: DesignTokens.gridSpacing), count: columnCount)
     }
 
+    private var thumbnailPixelSize: CGFloat {
+        let scale = UIScreen.main.scale
+        let screenW = UIScreen.main.bounds.width
+        let cellPt = (screenW - DesignTokens.gridSpacing * CGFloat(max(1, columnCount - 1))) / CGFloat(columnCount)
+        return max(180, (cellPt * scale).rounded())
+    }
+
     private var selectedAssets: [PHAsset] {
         store.assets.filter { selectedIDs.contains($0.localIdentifier) }
     }
@@ -48,6 +55,7 @@ private struct LibraryContentView: View {
             }
             .navigationTitle(currentTitle)
             .navigationBarTitleDisplayMode(.large)
+            .toolbar(isSelecting ? .hidden : .visible, for: .tabBar)
             .toolbar {
                 if store.authorizationStatus == .authorized || store.authorizationStatus == .limited {
                     if isSelecting {
@@ -166,73 +174,92 @@ private struct LibraryContentView: View {
                 .pickerStyle(.segmented)
                 .padding(.horizontal, 16)
                 .padding(.top, 4)
-                .onChange(of: store.selectedFilter) { _, _ in
+                .onChange(of: store.selectedFilter) { _, newFilter in
                     isSelecting = false
                     selectedIDs.removeAll()
+                    store.selectedDeviceName = nil
+                    if newFilter == .byDevice {
+                        store.startDeviceIndexingIfNeeded()
+                    }
                     store.reloadAssets()
                 }
 
-                if store.assets.isEmpty {
-                    ContentUnavailableView {
-                        Label(emptyTitle, systemImage: "photo.on.rectangle.angled")
-                    } description: {
-                        Text(emptyDescription)
-                    } actions: {
-                        Button("前往导入") {
-                            appState.selectedTab = .importHub
-                        }
-                        .buttonStyle(.borderedProminent)
-                    }
-                    .padding(.top, 48)
+                if store.selectedFilter == .byDevice && store.selectedDeviceName == nil {
+                    deviceCategoriesSection
                 } else {
-                    LazyVGrid(columns: columns, spacing: DesignTokens.gridSpacing) {
-                        ForEach(store.assets, id: \.localIdentifier) { asset in
-                            let id = asset.localIdentifier
-                            PhotoGridCell(
-                                asset: asset,
-                                store: store,
-                                isSelecting: isSelecting,
-                                isSelected: selectedIDs.contains(id)
-                            )
-                            .onTapGesture {
-                                if isSelecting {
-                                    if selectedIDs.contains(id) {
-                                        selectedIDs.remove(id)
-                                    } else {
-                                        selectedIDs.insert(id)
-                                    }
-                                } else {
-                                    selectedAsset = asset
-                                }
+                    if store.selectedFilter == .byDevice, let deviceName = store.selectedDeviceName {
+                        selectedDeviceHeader(deviceName: deviceName)
+                    }
+
+                    if store.assets.isEmpty {
+                        ContentUnavailableView {
+                            Label(emptyTitle, systemImage: "photo.on.rectangle.angled")
+                        } description: {
+                            Text(emptyDescription)
+                        } actions: {
+                            Button("前往导入") {
+                                appState.selectedTab = .importHub
                             }
-                            .contextMenu {
-                                Button {
-                                    selectedAsset = asset
-                                } label: {
-                                    Label("查看详情与 EXIF", systemImage: "info.circle")
+                            .buttonStyle(.borderedProminent)
+                        }
+                        .padding(.top, 48)
+                    } else {
+                        let px = thumbnailPixelSize
+                        LazyVGrid(columns: columns, spacing: DesignTokens.gridSpacing) {
+                            ForEach(store.assets, id: \.localIdentifier) { asset in
+                                let id = asset.localIdentifier
+                                PhotoGridCell(
+                                    asset: asset,
+                                    store: store,
+                                    targetPixelSize: px,
+                                    isSelecting: isSelecting,
+                                    isSelected: selectedIDs.contains(id)
+                                )
+                                .equatable()
+                                .onTapGesture {
+                                    if isSelecting {
+                                        if selectedIDs.contains(id) {
+                                            selectedIDs.remove(id)
+                                        } else {
+                                            selectedIDs.insert(id)
+                                        }
+                                    } else {
+                                        selectedAsset = asset
+                                    }
                                 }
-                                Button {
-                                    Task { try? await store.toggleFavorite(asset) }
-                                } label: {
-                                    Label(asset.isFavorite ? "取消收藏" : "收藏", systemImage: asset.isFavorite ? "heart.slash" : "heart")
-                                }
-                                Button {
-                                    isSelecting = true
-                                    selectedIDs.insert(id)
-                                } label: {
-                                    Label("多选管理", systemImage: "checkmark.circle")
+                                .contextMenu {
+                                    Button {
+                                        selectedAsset = asset
+                                    } label: {
+                                        Label("查看详情与 EXIF", systemImage: "info.circle")
+                                    }
+                                    Button {
+                                        Task { try? await store.toggleFavorite(asset) }
+                                    } label: {
+                                        Label(asset.isFavorite ? "取消收藏" : "收藏", systemImage: asset.isFavorite ? "heart.slash" : "heart")
+                                    }
+                                    Button {
+                                        isSelecting = true
+                                        selectedIDs.insert(id)
+                                    } label: {
+                                        Label("多选管理", systemImage: "checkmark.circle")
+                                    }
                                 }
                             }
                         }
-                    }
-                    .overlay {
-                        if isSelecting && !store.assets.isEmpty {
-                            GridDragSelectOverlay(
-                                assetIDs: store.assets.map(\.localIdentifier),
-                                columns: columnCount,
-                                spacing: DesignTokens.gridSpacing,
-                                selectedIDs: $selectedIDs
-                            )
+                        .overlay {
+                            if isSelecting && !store.assets.isEmpty {
+                                GridDragSelectOverlay(
+                                    assetIDs: store.assets.map(\.localIdentifier),
+                                    columns: columnCount,
+                                    spacing: DesignTokens.gridSpacing,
+                                    selectedIDs: $selectedIDs
+                                )
+                            }
+                        }
+                        .onAppear {
+                            let pxSize = CGSize(width: px, height: px)
+                            store.preheatThumbnails(for: Array(store.assets.prefix(60)), targetSize: pxSize)
                         }
                     }
                 }
@@ -240,14 +267,121 @@ private struct LibraryContentView: View {
         }
         .refreshable {
             store.reloadAlbums()
+            if store.selectedFilter == .byDevice {
+                store.startDeviceIndexingIfNeeded(force: true)
+            }
             store.reloadAssets()
         }
+    }
+
+    @ViewBuilder
+    private var deviceCategoriesSection: some View {
+        VStack(spacing: 12) {
+            if store.isIndexingDevices {
+                HStack(spacing: 10) {
+                    ProgressView()
+                        .controlSize(.small)
+                    Text("正在识别拍摄设备 (\(store.deviceIndexProgress.completed)/\(store.deviceIndexProgress.total))…")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .monospacedDigit()
+                    Spacer()
+                }
+                .padding(.horizontal, 16)
+            } else if !store.deviceBuckets.isEmpty {
+                HStack {
+                    Text("共 \(store.deviceBuckets.count) 类设备")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    Button {
+                        store.startDeviceIndexingIfNeeded(force: true)
+                    } label: {
+                        Label("重新扫描", systemImage: "arrow.clockwise")
+                            .font(.caption)
+                    }
+                }
+                .padding(.horizontal, 16)
+            }
+
+            if store.deviceBuckets.isEmpty && !store.isIndexingDevices {
+                ContentUnavailableView {
+                    Label("暂无设备分类数据", systemImage: "camera.viewfinder")
+                } description: {
+                    Text("点击下方按钮扫描相册中的照片与视频，自动按具体相机和手机型号归类。")
+                } actions: {
+                    Button("开始扫描设备") {
+                        store.startDeviceIndexingIfNeeded(force: true)
+                    }
+                    .buttonStyle(.borderedProminent)
+                }
+                .padding(.top, 40)
+            } else {
+                let cardColumns = Array(repeating: GridItem(.flexible(), spacing: 12), count: sizeClass == .regular ? 4 : 2)
+                LazyVGrid(columns: cardColumns, spacing: 12) {
+                    ForEach(store.deviceBuckets) { bucket in
+                        Button {
+                            isSelecting = false
+                            selectedIDs.removeAll()
+                            store.selectedDeviceName = bucket.device.displayName
+                            store.reloadAssets()
+                        } label: {
+                            DeviceBucketCard(
+                                bucket: bucket,
+                                store: store,
+                                iconStyle: appState.deviceIconStyle
+                            )
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .padding(.horizontal, 16)
+                .padding(.bottom, 16)
+            }
+        }
+        .onAppear {
+            if store.deviceBuckets.isEmpty && !store.isIndexingDevices {
+                store.startDeviceIndexingIfNeeded()
+            }
+        }
+    }
+
+    private func selectedDeviceHeader(deviceName: String) -> some View {
+        let bucket = store.deviceBuckets.first(where: { $0.device.displayName == deviceName })
+        let device = bucket?.device ?? CameraDeviceCatalog.normalize(make: nil, model: deviceName)
+        return HStack(spacing: 10) {
+            DeviceBadgeView(device: device, style: appState.deviceIconStyle, size: 36)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(device.displayName)
+                    .font(.subheadline.weight(.semibold))
+                    .lineLimit(1)
+                Text("\(store.assets.count) 项")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .monospacedDigit()
+            }
+            Spacer()
+            Button {
+                isSelecting = false
+                selectedIDs.removeAll()
+                store.selectedDeviceName = nil
+                store.reloadAssets()
+            } label: {
+                Label("全部设备", systemImage: "chevron.left")
+                    .font(.caption.weight(.medium))
+            }
+            .buttonStyle(.bordered)
+            .controlSize(.small)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 6)
     }
 
     private var albumMenu: some View {
         Menu {
             Button {
                 store.selectedAlbumIdentifier = nil
+                store.selectedDeviceName = nil
                 store.reloadAssets()
             } label: {
                 Label("所有照片", systemImage: store.selectedAlbumIdentifier == nil ? "checkmark" : "photo.stack")
@@ -258,6 +392,7 @@ private struct LibraryContentView: View {
                 ForEach(store.userAlbums, id: \.localIdentifier) { album in
                     Button {
                         store.selectedAlbumIdentifier = album.localIdentifier
+                        store.selectedDeviceName = nil
                         store.selectedFilter = .all
                         store.reloadAssets()
                     } label: {
@@ -307,6 +442,7 @@ private struct LibraryContentView: View {
         case .importedByApp: return "暂无 LiveTake 导入内容"
         case .livePhotos: return "暂无实况照片"
         case .videos: return "暂无视频"
+        case .byDevice: return "该设备暂无内容"
         case .all: return "相册暂无内容"
         }
     }
@@ -317,6 +453,61 @@ private struct LibraryContentView: View {
             return "从“导入”页下载 Google Photos 或导入实况压缩包后，会自动归档到这里。"
         default:
             return "试试切换筛选条件，或从“导入”页添加 Google Photos 照片。"
+        }
+    }
+}
+
+private struct DeviceBucketCard: View {
+    let bucket: DeviceCategoryBucket
+    let store: PhotoLibraryStore
+    let iconStyle: DeviceIconStyle
+
+    @State private var coverImage: UIImage?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Color(.secondarySystemFill)
+                .aspectRatio(1.35, contentMode: .fit)
+                .overlay {
+                    if let coverImage {
+                        Image(uiImage: coverImage)
+                            .resizable()
+                            .scaledToFill()
+                    } else {
+                        DeviceBadgeView(device: bucket.device, style: iconStyle, size: 56)
+                    }
+                }
+                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+
+            HStack(spacing: 8) {
+                DeviceBadgeView(device: bucket.device, style: iconStyle, size: 34)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(bucket.device.displayName)
+                        .font(.subheadline.weight(.semibold))
+                        .lineLimit(1)
+                    Text("\(bucket.count) 项")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .monospacedDigit()
+                }
+                Spacer(minLength: 0)
+            }
+        }
+        .padding(10)
+        .background(DesignTokens.secondarySurface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .onAppear {
+            guard coverImage == nil, let coverID = bucket.coverAssetID else { return }
+            if let cached = store.cachedThumbnail(for: coverID) {
+                coverImage = cached
+                return
+            }
+            if let asset = store.asset(withLocalIdentifier: coverID) {
+                store.requestThumbnail(for: asset, targetSize: CGSize(width: 320, height: 240)) { img in
+                    if let img {
+                        coverImage = img
+                    }
+                }
+            }
         }
     }
 }

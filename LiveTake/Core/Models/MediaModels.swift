@@ -22,6 +22,7 @@ enum MotionFormatDetected: String, Codable, Sendable {
 struct EXIFSummary: Sendable, Hashable {
     var make: String?
     var model: String?
+    var software: String?
     var lensModel: String?
     var fNumber: Double?
     var exposureTime: Double?
@@ -37,18 +38,20 @@ struct EXIFSummary: Sendable, Hashable {
     var fileSizeBytes: Int64?
     var formatDescription: String?
     var makerAppleContentID: String?
+    var videoCodec: String?
+    var frameRate: Double?
+    var durationSeconds: Double?
+    var bitRateMbps: Double?
+    var dynamicRange: String?
+    var isVideo: Bool = false
     var sections: [EXIFSection] = []
 
+    var normalizedDevice: NormalizedCameraDevice {
+        CameraDeviceCatalog.normalize(make: make, model: model, software: software, lensModel: lensModel)
+    }
+
     var cameraTitle: String {
-        let parts = [make?.trimmingCharacters(in: .whitespacesAndNewlines),
-                     model?.trimmingCharacters(in: .whitespacesAndNewlines)]
-            .compactMap { $0 }
-            .filter { !$0.isEmpty }
-        if parts.isEmpty { return "未知设备" }
-        if parts.count == 2, parts[1].lowercased().hasPrefix(parts[0].lowercased()) {
-            return parts[1]
-        }
-        return parts.joined(separator: " ")
+        normalizedDevice.displayName
     }
 
     var formattedAperture: String? {
@@ -78,6 +81,44 @@ struct EXIFSummary: Sendable, Hashable {
         return String(format: "%.0fmm", focalLength)
     }
 
+    var shortVideoCodec: String? {
+        guard let videoCodec, !videoCodec.isEmpty else { return nil }
+        if videoCodec.contains("HEVC") { return "HEVC" }
+        if videoCodec.contains("H.264") { return "H.264" }
+        if videoCodec.contains("ProRes") { return "ProRes" }
+        return videoCodec
+    }
+
+    var formattedFrameRate: String? {
+        guard let frameRate, frameRate > 0 else { return nil }
+        if abs(frameRate - frameRate.rounded()) < 0.1 {
+            return "\(Int(frameRate.rounded()))fps"
+        }
+        return String(format: "%.2ffps", frameRate)
+    }
+
+    var formattedBitRate: String? {
+        guard let bitRateMbps, bitRateMbps > 0 else { return nil }
+        return String(format: "%.1f Mbps", bitRateMbps)
+    }
+
+    var formattedDuration: String? {
+        guard let durationSeconds, durationSeconds > 0 else { return nil }
+        let total = Int(durationSeconds.rounded())
+        let mins = total / 60
+        let secs = total % 60
+        return String(format: "%d:%02d", mins, secs)
+    }
+
+    var formattedResolutionTag: String? {
+        guard let w = pixelWidth, let h = pixelHeight, w > 0, h > 0 else { return nil }
+        let longEdge = max(w, h)
+        if longEdge >= 3800 { return "4K" }
+        if longEdge >= 2500 { return "2.7K" }
+        if longEdge >= 1900 { return "1080p" }
+        return "\(w)×\(h)"
+    }
+
     var coordinate: CLLocationCoordinate2D? {
         guard let latitude, let longitude,
               (-90.0...90.0).contains(latitude),
@@ -89,7 +130,7 @@ struct EXIFSummary: Sendable, Hashable {
     }
 
     var hasCameraExposureInfo: Bool {
-        make != nil || model != nil || fNumber != nil || exposureTime != nil || iso != nil || focalLength != nil
+        !normalizedDevice.isUnknown || fNumber != nil || exposureTime != nil || iso != nil || focalLength != nil || videoCodec != nil
     }
 }
 
@@ -145,8 +186,9 @@ struct ImportTaskRecord: Identifiable, Codable, Sendable {
 enum LibraryFilter: String, CaseIterable, Identifiable {
     case all = "全部"
     case livePhotos = "实况"
-    case importedByApp = "LiveTake"
     case videos = "视频"
+    case byDevice = "设备"
+    case importedByApp = "LiveTake"
 
     var id: String { rawValue }
 }

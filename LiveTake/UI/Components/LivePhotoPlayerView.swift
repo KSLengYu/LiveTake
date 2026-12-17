@@ -2,19 +2,30 @@ import SwiftUI
 import Photos
 import PhotosUI
 
+final class BoundedLivePhotoView: PHLivePhotoView {
+    override var intrinsicContentSize: CGSize {
+        CGSize(width: UIView.noIntrinsicMetric, height: UIView.noIntrinsicMetric)
+    }
+}
+
 struct LivePhotoPlayerView: UIViewRepresentable {
     let livePhoto: PHLivePhoto
     @Binding var isPlaying: Bool
 
-    func makeUIView(context: Context) -> PHLivePhotoView {
-        let view = PHLivePhotoView()
+    func makeUIView(context: Context) -> BoundedLivePhotoView {
+        let view = BoundedLivePhotoView()
         view.contentMode = .scaleAspectFit
+        view.clipsToBounds = true
+        view.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        view.setContentHuggingPriority(.defaultLow, for: .vertical)
+        view.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        view.setContentCompressionResistancePriority(.defaultLow, for: .vertical)
         view.delegate = context.coordinator
         view.livePhoto = livePhoto
         return view
     }
 
-    func updateUIView(_ uiView: PHLivePhotoView, context: Context) {
+    func updateUIView(_ uiView: BoundedLivePhotoView, context: Context) {
         if uiView.livePhoto !== livePhoto {
             uiView.livePhoto = livePhoto
         }
@@ -23,6 +34,10 @@ struct LivePhotoPlayerView: UIViewRepresentable {
         } else if !isPlaying && context.coordinator.currentlyPlaying {
             uiView.stopPlayback()
         }
+    }
+
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView: BoundedLivePhotoView, context: Context) -> CGSize? {
+        proposal.replacingUnspecifiedDimensions()
     }
 
     func makeCoordinator() -> Coordinator {

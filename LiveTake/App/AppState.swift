@@ -1,10 +1,12 @@
 import Foundation
+import Photos
 import SwiftUI
 import UIKit
 
 enum AppTab: Hashable {
     case library
     case importHub
+    case editor
     case settings
 }
 
@@ -37,6 +39,7 @@ struct PendingLocalImportBatch: Identifiable, Sendable {
 final class AppState: ObservableObject {
     @Published var selectedTab: AppTab = .library
     @Published var pendingInspectAssetID: String?
+    @Published var editorTargetAssetID: String?
 
     @Published var googleClientID: String {
         didSet { UserDefaults.standard.set(googleClientID, forKey: Keys.googleClientID) }
@@ -49,6 +52,9 @@ final class AppState: ObservableObject {
     }
     @Published var parseTakeoutJSON: Bool {
         didSet { UserDefaults.standard.set(parseTakeoutJSON, forKey: Keys.parseTakeoutJSON) }
+    }
+    @Published var deviceIconStyle: DeviceIconStyle {
+        didSet { UserDefaults.standard.set(deviceIconStyle.rawValue, forKey: Keys.deviceIconStyle) }
     }
 
     @Published private(set) var isGoogleSignedIn: Bool = false
@@ -73,6 +79,7 @@ final class AppState: ObservableObject {
         static let archiveToLiveTakeAlbum = "livetake.archiveToLiveTakeAlbum"
         static let parseTakeoutJSON = "livetake.parseTakeoutJSON"
         static let taskHistory = "livetake.taskHistory"
+        static let deviceIconStyle = "livetake.deviceIconStyle"
     }
 
     init() {
@@ -81,6 +88,17 @@ final class AppState: ObservableObject {
         self.saveToSystemLibrary = defaults.object(forKey: Keys.saveToSystemLibrary) as? Bool ?? true
         self.archiveToLiveTakeAlbum = defaults.object(forKey: Keys.archiveToLiveTakeAlbum) as? Bool ?? true
         self.parseTakeoutJSON = defaults.object(forKey: Keys.parseTakeoutJSON) as? Bool ?? true
+        if let rawStyle = defaults.string(forKey: Keys.deviceIconStyle) {
+            if rawStyle == "具体设备外观" {
+                self.deviceIconStyle = .deviceAppearance
+            } else if let parsedStyle = DeviceIconStyle(rawValue: rawStyle) {
+                self.deviceIconStyle = parsedStyle
+            } else {
+                self.deviceIconStyle = .brandLogo
+            }
+        } else {
+            self.deviceIconStyle = .brandLogo
+        }
 
         if let savedCreds = SecureTokenStore.shared.loadCredentials() {
             self.isGoogleSignedIn = true
@@ -636,6 +654,11 @@ final class AppState: ObservableObject {
             return
         }
         tasks = decoded
+    }
+
+    func openMetadataEditor(for asset: PHAsset) {
+        editorTargetAssetID = asset.localIdentifier
+        selectedTab = .editor
     }
 
     private func workingDirectoryURL() -> URL {

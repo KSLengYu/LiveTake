@@ -18,7 +18,9 @@ Single-target SwiftUI iOS app with zero third-party dependencies, compatible wit
 
 ## What it does
 
-- **Library & EXIF Inspector**: Filter by All, Live Photos, LiveTake album, or Videos; play Live Photos via `PHLivePhotoView`; batch favorite or delete in multi-select mode; inspect full TIFF/EXIF/GPS tags and MapKit location.
+- **Library & EXIF Inspector**: Filter by All, Live Photos, LiveTake album, Videos, or Camera Device; play Live Photos via `PHLivePhotoView`; batch favorite or delete in multi-select mode; inspect full TIFF/EXIF/GPS tags, QuickTime video metadata (codec, resolution, frame rate, camera tags), and MapKit location.
+- HEIF metadata editor: Edit capture time, MapKit GPS coordinates, camera make/model, lens, aperture, shutter speed, ISO, and focal length, then save a new `IMG_XXXX.HEIC` copy to Photos without modifying the original.
+- Device categories and icons: Groups photos and videos by normalized device model (maps codes like `DJI004` -> `DJI Osmo Action 5 Pro`, `22041211AC` -> `Redmi K50`, `WDY-AN00` -> `HONOR Play 40`, and falls back to `LensModel` when camera model tags are missing). Fetches and caches official brand logos or single-device white-background product photos online, with manual replacement in Settings.
 - **Google Photos Picker API**: Authenticates with OAuth 2.0 PKCE (`ASWebAuthenticationSession`), pulls original images via `=d` and probes motion/live video streams (`=dv`, `=d-mv`, `=mv`, `=m37`, `=m22`, `=m18`).
 - **ZIP & Takeout Importer**: Imports `.zip` archives (STORE, DEFLATE, ZIP64) and paired `HEIC`/`JPG` + `MOV` files with a preview checklist before saving. Matches Google Takeout `.json` sidecars to restore capture timestamps and GPS coordinates.
 - **Motion Photo to Live Photo**: Extracts embedded MP4 tracks from Pixel/Android MotionPhoto v2, MicroVideo v1, Samsung `MotionPhoto_Data` (strips trailing `SEFT`), and third-party appended MP4s; passes valid Apple `HEIC`/`JPG` + `MOV` pairs through without re-encoding.

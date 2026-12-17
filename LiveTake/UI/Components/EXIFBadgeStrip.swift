@@ -5,10 +5,17 @@ struct EXIFBadgeStrip: View {
 
     private var chips: [String] {
         var list: [String] = []
-        if let focal = summary.formattedFocalLength { list.append(focal) }
-        if let aperture = summary.formattedAperture { list.append(aperture) }
-        if let shutter = summary.formattedShutter { list.append(shutter) }
-        if let iso = summary.formattedISO { list.append(iso) }
+        if summary.isVideo {
+            if let codec = summary.shortVideoCodec { list.append(codec) }
+            if let res = summary.formattedResolutionTag { list.append(res) }
+            if let fps = summary.formattedFrameRate { list.append(fps) }
+            if let dur = summary.formattedDuration { list.append(dur) }
+        } else {
+            if let focal = summary.formattedFocalLength { list.append(focal) }
+            if let aperture = summary.formattedAperture { list.append(aperture) }
+            if let shutter = summary.formattedShutter { list.append(shutter) }
+            if let iso = summary.formattedISO { list.append(iso) }
+        }
         return list
     }
 

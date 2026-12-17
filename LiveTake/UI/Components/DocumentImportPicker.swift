@@ -20,6 +20,20 @@ final class DocumentPickerPresenter: NSObject, UIDocumentPickerDelegate {
         presentPicker(picker)
     }
 
+    func presentSingleImagePicker(onPick: @escaping (URL?) -> Void) {
+        var types: [UTType] = [.heic, .jpeg, .png, .image]
+        if let heif = UTType(filenameExtension: "heif") {
+            types.insert(heif, at: 1)
+        }
+        let picker = UIDocumentPickerViewController(forOpeningContentTypes: types, asCopy: true)
+        picker.allowsMultipleSelection = false
+        picker.delegate = self
+        activeFileHandler = { urls in
+            onPick(urls.first)
+        }
+        presentPicker(picker)
+    }
+
     private func presentPicker(_ picker: UIDocumentPickerViewController) {
         guard let presenter = topMostViewController() else { return }
         if let popover = picker.popoverPresentationController {

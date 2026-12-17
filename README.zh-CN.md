@@ -18,7 +18,9 @@
 
 ## 功能
 
-- **原生相册与参数检视**：支持按全部、实况、LiveTake 相簿、视频筛选，网格多选批量收藏或删除，`PHLivePhotoView` 播放实况，查看完整相机参数与 MapKit 拍摄位置。
+- **原生相册与参数检视**：支持按全部、实况、LiveTake 相簿、视频或拍摄设备筛选，网格多选批量收藏或删除，`PHLivePhotoView` 播放实况，查看完整照片与视频 QuickTime 参数（`H.264`/`HEVC` 编码、分辨率、帧率与相机参数）及 MapKit 拍摄位置。
+- HEIF 参数编辑：可修改拍摄时间、MapKit 坐标、相机品牌与型号、镜头、光圈、快门、ISO、焦距等 EXIF 字段，保存为新的 `IMG_XXXX.HEIC` 写入系统相册，不覆盖原图。
+- 按拍摄设备分类与图标样式：自动归类相册内的照片与视频机型，转换常见硬件代号（如 `DJI004` -> `DJI Osmo Action 5 Pro`、`22041211AC` -> `Redmi K50`、`WDY-AN00` -> `HONOR Play 40`），并在机身字段缺失时按 `LensModel` 保底识别；支持联网获取并本地缓存官方真实品牌标志或单机白底产品宣传图，也可在设置里换图或从相册自选替换。
 - **Google Photos Picker API 直连**：使用 OAuth 2.0 PKCE 登录，通过 `=d` 拉原图并依次探测 `=dv` / `=d-mv` / `=mv` / `=m37` / `=m22` / `=m18` 视频流。
 - **ZIP 与文件预览导入**：支持解压 `.zip`（STORE / DEFLATE / ZIP64）及导入成对的 `HEIC`/`JPG` + `MOV`，写入系统相册前先弹窗预览勾选；支持匹配 Google Takeout `.json` 回填原始拍摄时间与 GPS。
 - **安卓 / 苹果实况还原**：支持 Pixel / Android `MotionPhoto v2`、`MicroVideo v1`、三星 `MotionPhoto_Data`（自动裁剪尾部 `SEFT`）及第三方 App 尾附 MP4；苹果双文件实况在标识符一致且无需补全元数据时走零重编码直通。

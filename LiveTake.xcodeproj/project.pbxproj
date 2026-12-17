@@ -71,6 +71,8 @@
 			<key>children</key>
 			<array>
 				<string>57EFE7974FF8567B8A99A15E</string>
+				<string>527C472A3FAC5AC1B0C7FACF</string>
+				<string>674462295492591095907CFD</string>
 				<string>64B8AB31E08E5B1488FAB118</string>
 				<string>378CDA3B21DF5BA1B0DC72C2</string>
 				<string>33AAD58274315673865B4F7E</string>
@@ -107,6 +109,13 @@
 			<key>runOnlyForDeploymentPostprocessing</key>
 			<string>0</string>
 		</dict>
+		<key>0B6CBDCCB69C5744B49C93D5</key>
+		<dict>
+			<key>fileRef</key>
+			<string>5D47D9696F555E81A26B09D9</string>
+			<key>isa</key>
+			<string>PBXBuildFile</string>
+		</dict>
 		<key>0B82B637B9A159BFB9A481A1</key>
 		<dict>
 			<key>isa</key>
@@ -117,6 +126,19 @@
 			<string>GoogleCloudGuideSheet.swift</string>
 			<key>path</key>
 			<string>LiveTake/UI/Settings/GoogleCloudGuideSheet.swift</string>
+			<key>sourceTree</key>
+			<string>&lt;group&gt;</string>
+		</dict>
+		<key>0D217BA4590E582486645126</key>
+		<dict>
+			<key>isa</key>
+			<string>PBXFileReference</string>
+			<key>lastKnownFileType</key>
+			<string>sourcecode.swift</string>
+			<key>name</key>
+			<string>CameraDeviceCatalog.swift</string>
+			<key>path</key>
+			<string>LiveTake/Core/Media/CameraDeviceCatalog.swift</string>
 			<key>sourceTree</key>
 			<string>&lt;group&gt;</string>
 		</dict>
@@ -192,6 +214,13 @@
 			<string>LiveTake/Core/Media/AndroidMotionPhotoParser.swift</string>
 			<key>sourceTree</key>
 			<string>&lt;group&gt;</string>
+		</dict>
+		<key>280A3F8562455972B44DA711</key>
+		<dict>
+			<key>fileRef</key>
+			<string>AF60550EF43F5459A50260EF</string>
+			<key>isa</key>
+			<string>PBXBuildFile</string>
 		</dict>
 		<key>2C24FF0652025AFFA1EA7C94</key>
 		<dict>
@@ -298,6 +327,13 @@
 			<key>sourceTree</key>
 			<string>&lt;group&gt;</string>
 		</dict>
+		<key>3828630E39E35A5D889D8C97</key>
+		<dict>
+			<key>fileRef</key>
+			<string>B34D04E0F9A55D9DB10982AA</string>
+			<key>isa</key>
+			<string>PBXBuildFile</string>
+		</dict>
 		<key>3F395041F247560EA28127E0</key>
 		<dict>
 			<key>fileRef</key>
@@ -336,7 +372,7 @@
 				<key>CODE_SIGN_STYLE</key>
 				<string>Automatic</string>
 				<key>CURRENT_PROJECT_VERSION</key>
-				<string>1</string>
+				<string>2</string>
 				<key>GENERATE_INFOPLIST_FILE</key>
 				<string>NO</string>
 				<key>INFOPLIST_FILE</key>
@@ -347,7 +383,7 @@
 					<string>@executable_path/Frameworks</string>
 				</array>
 				<key>MARKETING_VERSION</key>
-				<string>1.0.0</string>
+				<string>1.1.0</string>
 				<key>PRODUCT_BUNDLE_IDENTIFIER</key>
 				<string>com.KSLengYu.LiveTake</string>
 				<key>PRODUCT_NAME</key>
@@ -369,6 +405,13 @@
 			<key>isa</key>
 			<string>PBXBuildFile</string>
 		</dict>
+		<key>44C272ACB4DB5838A6AFEFC4</key>
+		<dict>
+			<key>fileRef</key>
+			<string>7702EA75AF8255738EEB1BFC</string>
+			<key>isa</key>
+			<string>PBXBuildFile</string>
+		</dict>
 		<key>48AD927BCB1B5DC79CCD734C</key>
 		<dict>
 			<key>isa</key>
@@ -379,6 +422,19 @@
 			<string>ImportPipeline.swift</string>
 			<key>path</key>
 			<string>LiveTake/Core/Import/ImportPipeline.swift</string>
+			<key>sourceTree</key>
+			<string>&lt;group&gt;</string>
+		</dict>
+		<key>527C472A3FAC5AC1B0C7FACF</key>
+		<dict>
+			<key>isa</key>
+			<string>PBXFileReference</string>
+			<key>lastKnownFileType</key>
+			<string>sourcecode.swift</string>
+			<key>name</key>
+			<string>CameraDeviceAndVideoEXIFTests.swift</string>
+			<key>path</key>
+			<string>LiveTakeTests/CameraDeviceAndVideoEXIFTests.swift</string>
 			<key>sourceTree</key>
 			<string>&lt;group&gt;</string>
 		</dict>
@@ -429,6 +485,19 @@
 			<key>isa</key>
 			<string>PBXBuildFile</string>
 		</dict>
+		<key>5D47D9696F555E81A26B09D9</key>
+		<dict>
+			<key>isa</key>
+			<string>PBXFileReference</string>
+			<key>lastKnownFileType</key>
+			<string>sourcecode.swift</string>
+			<key>name</key>
+			<string>DeviceProductPhotoService.swift</string>
+			<key>path</key>
+			<string>LiveTake/Core/Media/DeviceProductPhotoService.swift</string>
+			<key>sourceTree</key>
+			<string>&lt;group&gt;</string>
+		</dict>
 		<key>62DDE6E6079458ECBB751F1F</key>
 		<dict>
 			<key>isa</key>
@@ -451,6 +520,19 @@
 			<key>sourceTree</key>
 			<string>&lt;group&gt;</string>
 		</dict>
+		<key>674462295492591095907CFD</key>
+		<dict>
+			<key>isa</key>
+			<string>PBXFileReference</string>
+			<key>lastKnownFileType</key>
+			<string>sourcecode.swift</string>
+			<key>name</key>
+			<string>HEIFMetadataEditorTests.swift</string>
+			<key>path</key>
+			<string>LiveTakeTests/HEIFMetadataEditorTests.swift</string>
+			<key>sourceTree</key>
+			<string>&lt;group&gt;</string>
+		</dict>
 		<key>6807D3CB08C35E6F92EC3CD0</key>
 		<dict>
 			<key>fileRef</key>
@@ -470,6 +552,13 @@
 			<string>LiveTake/UI/Library/EXIFInspectorSheet.swift</string>
 			<key>sourceTree</key>
 			<string>&lt;group&gt;</string>
+		</dict>
+		<key>6A8C7E2E1E9E56B19A21360C</key>
+		<dict>
+			<key>fileRef</key>
+			<string>FC3427A5B71851D7B78A9E15</string>
+			<key>isa</key>
+			<string>PBXBuildFile</string>
 		</dict>
 		<key>6C023CE53B03524198AC21A8</key>
 		<dict>
@@ -537,6 +626,19 @@
 			<key>isa</key>
 			<string>XCConfigurationList</string>
 		</dict>
+		<key>7702EA75AF8255738EEB1BFC</key>
+		<dict>
+			<key>isa</key>
+			<string>PBXFileReference</string>
+			<key>lastKnownFileType</key>
+			<string>sourcecode.swift</string>
+			<key>name</key>
+			<string>DeviceBadgeView.swift</string>
+			<key>path</key>
+			<string>LiveTake/UI/Components/DeviceBadgeView.swift</string>
+			<key>sourceTree</key>
+			<string>&lt;group&gt;</string>
+		</dict>
 		<key>78CD11164B015100B9C03397</key>
 		<dict>
 			<key>isa</key>
@@ -547,6 +649,19 @@
 			<string>ZIPArchiveExtractor.swift</string>
 			<key>path</key>
 			<string>LiveTake/Core/Import/ZIPArchiveExtractor.swift</string>
+			<key>sourceTree</key>
+			<string>&lt;group&gt;</string>
+		</dict>
+		<key>7E2D55950D24578F9ECBB938</key>
+		<dict>
+			<key>isa</key>
+			<string>PBXFileReference</string>
+			<key>lastKnownFileType</key>
+			<string>sourcecode.swift</string>
+			<key>name</key>
+			<string>DeviceBrandLogoService.swift</string>
+			<key>path</key>
+			<string>LiveTake/Core/Media/DeviceBrandLogoService.swift</string>
 			<key>sourceTree</key>
 			<string>&lt;group&gt;</string>
 		</dict>
@@ -601,6 +716,26 @@
 			<string>PBXFrameworksBuildPhase</string>
 			<key>runOnlyForDeploymentPostprocessing</key>
 			<string>0</string>
+		</dict>
+		<key>8E80BE68D5505CFB9C490BC1</key>
+		<dict>
+			<key>fileRef</key>
+			<string>674462295492591095907CFD</string>
+			<key>isa</key>
+			<string>PBXBuildFile</string>
+		</dict>
+		<key>9528749FA0415723A439FB43</key>
+		<dict>
+			<key>isa</key>
+			<string>PBXFileReference</string>
+			<key>lastKnownFileType</key>
+			<string>sourcecode.swift</string>
+			<key>name</key>
+			<string>HEIFMetadataEditor.swift</string>
+			<key>path</key>
+			<string>LiveTake/Core/Media/HEIFMetadataEditor.swift</string>
+			<key>sourceTree</key>
+			<string>&lt;group&gt;</string>
 		</dict>
 		<key>9687A4EB570D5BC5A0F600E9</key>
 		<dict>
@@ -696,15 +831,24 @@
 				<string>32D611EE9F7054AEBDE807D8</string>
 				<string>78CD11164B015100B9C03397</string>
 				<string>2809E488A5605FFB81D6D96B</string>
+				<string>0D217BA4590E582486645126</string>
+				<string>AE56E338619E5C98ADABD232</string>
+				<string>7E2D55950D24578F9ECBB938</string>
+				<string>5D47D9696F555E81A26B09D9</string>
 				<string>AD861B38EE7852899C973ED3</string>
+				<string>9528749FA0415723A439FB43</string>
 				<string>CCFB38E1D879508CB7CF85BC</string>
 				<string>BA5C84D8EC065E1EB1D309BC</string>
 				<string>E2EFEB46222255CCB813EEA1</string>
+				<string>B34D04E0F9A55D9DB10982AA</string>
 				<string>FD5F43AC9C155C28A75BC24C</string>
+				<string>7702EA75AF8255738EEB1BFC</string>
 				<string>2C24FF0652025AFFA1EA7C94</string>
 				<string>2E05CAFF92295CE99AD11FA6</string>
 				<string>BF8599B1CB40506086F3D2AF</string>
 				<string>CF45310FDB0C51AEB7CFE749</string>
+				<string>FC3427A5B71851D7B78A9E15</string>
+				<string>AF60550EF43F5459A50260EF</string>
 				<string>1C1AC8CA2A585DEEAFF0DC3C</string>
 				<string>9687A4EB570D5BC5A0F600E9</string>
 				<string>69ADFDBD73D756BBBD6D20F2</string>
@@ -735,6 +879,32 @@
 			<string>EXIFInspector.swift</string>
 			<key>path</key>
 			<string>LiveTake/Core/Media/EXIFInspector.swift</string>
+			<key>sourceTree</key>
+			<string>&lt;group&gt;</string>
+		</dict>
+		<key>AE56E338619E5C98ADABD232</key>
+		<dict>
+			<key>isa</key>
+			<string>PBXFileReference</string>
+			<key>lastKnownFileType</key>
+			<string>sourcecode.swift</string>
+			<key>name</key>
+			<string>CustomDeviceImageStore.swift</string>
+			<key>path</key>
+			<string>LiveTake/Core/Media/CustomDeviceImageStore.swift</string>
+			<key>sourceTree</key>
+			<string>&lt;group&gt;</string>
+		</dict>
+		<key>AF60550EF43F5459A50260EF</key>
+		<dict>
+			<key>isa</key>
+			<string>PBXFileReference</string>
+			<key>lastKnownFileType</key>
+			<string>sourcecode.swift</string>
+			<key>name</key>
+			<string>MetadataEditorView.swift</string>
+			<key>path</key>
+			<string>LiveTake/UI/Editor/MetadataEditorView.swift</string>
 			<key>sourceTree</key>
 			<string>&lt;group&gt;</string>
 		</dict>
@@ -792,15 +962,24 @@
 				<string>1C6B868B512952F0A1985017</string>
 				<string>56768689924E560F9C64981C</string>
 				<string>6D349723C02A59B3B9E2AE59</string>
+				<string>D7EE31C2B4635F3D81B813A6</string>
+				<string>F2E062763700520C8949FDE5</string>
+				<string>D9A9107DA0A35681B4C050F7</string>
+				<string>0B6CBDCCB69C5744B49C93D5</string>
 				<string>B0F6676A87665E118096026E</string>
+				<string>E8F456C4AFD95D29BBCCBEC7</string>
 				<string>6807D3CB08C35E6F92EC3CD0</string>
 				<string>439EC63AF3E15BA5ADDDE4B1</string>
 				<string>D4873CC1756954B5ADF08FF6</string>
+				<string>3828630E39E35A5D889D8C97</string>
 				<string>02194B614F925AD3ADE44F28</string>
+				<string>44C272ACB4DB5838A6AFEFC4</string>
 				<string>3F395041F247560EA28127E0</string>
 				<string>80F2387358915A498EB9F811</string>
 				<string>89FD8941A2CD52439121107F</string>
 				<string>E702AD43198F5F3CAA2B22BE</string>
+				<string>6A8C7E2E1E9E56B19A21360C</string>
+				<string>280A3F8562455972B44DA711</string>
 				<string>20226AD3AE2654278C3FAFD2</string>
 				<string>A38FF9C80B7C52989CC34CF9</string>
 				<string>DDC64840431259CCB459932B</string>
@@ -816,6 +995,26 @@
 			<string>PBXSourcesBuildPhase</string>
 			<key>runOnlyForDeploymentPostprocessing</key>
 			<string>0</string>
+		</dict>
+		<key>B34D04E0F9A55D9DB10982AA</key>
+		<dict>
+			<key>isa</key>
+			<string>PBXFileReference</string>
+			<key>lastKnownFileType</key>
+			<string>sourcecode.swift</string>
+			<key>name</key>
+			<string>DeviceCategoryIndexer.swift</string>
+			<key>path</key>
+			<string>LiveTake/Core/PhotoLibrary/DeviceCategoryIndexer.swift</string>
+			<key>sourceTree</key>
+			<string>&lt;group&gt;</string>
+		</dict>
+		<key>BA3065C8F9FD51EC8EC508FC</key>
+		<dict>
+			<key>fileRef</key>
+			<string>527C472A3FAC5AC1B0C7FACF</string>
+			<key>isa</key>
+			<string>PBXBuildFile</string>
 		</dict>
 		<key>BA5C84D8EC065E1EB1D309BC</key>
 		<dict>
@@ -1045,6 +1244,8 @@
 			<key>files</key>
 			<array>
 				<string>8AEA44928994507899CA76FB</string>
+				<string>BA3065C8F9FD51EC8EC508FC</string>
+				<string>8E80BE68D5505CFB9C490BC1</string>
 				<string>BDBC91AAFAB95908AB31DCB5</string>
 				<string>40B1E4A8FA2C53CC801B3139</string>
 				<string>5BBFD1C07AAE566B8BC9F6DB</string>
@@ -1080,6 +1281,13 @@
 			<key>productType</key>
 			<string>com.apple.product-type.bundle.unit-test</string>
 		</dict>
+		<key>D7EE31C2B4635F3D81B813A6</key>
+		<dict>
+			<key>fileRef</key>
+			<string>0D217BA4590E582486645126</string>
+			<key>isa</key>
+			<string>PBXBuildFile</string>
+		</dict>
 		<key>D8A112A8C4C9573D94C389C7</key>
 		<dict>
 			<key>isa</key>
@@ -1092,6 +1300,13 @@
 			<string>LiveTake/UI/Library/PhotoGridCell.swift</string>
 			<key>sourceTree</key>
 			<string>&lt;group&gt;</string>
+		</dict>
+		<key>D9A9107DA0A35681B4C050F7</key>
+		<dict>
+			<key>fileRef</key>
+			<string>7E2D55950D24578F9ECBB938</string>
+			<key>isa</key>
+			<string>PBXBuildFile</string>
 		</dict>
 		<key>DDC64840431259CCB459932B</key>
 		<dict>
@@ -1140,6 +1355,13 @@
 			<key>isa</key>
 			<string>PBXBuildFile</string>
 		</dict>
+		<key>E8F456C4AFD95D29BBCCBEC7</key>
+		<dict>
+			<key>fileRef</key>
+			<string>9528749FA0415723A439FB43</string>
+			<key>isa</key>
+			<string>PBXBuildFile</string>
+		</dict>
 		<key>ECED7CC4FAFF584384C5B8D3</key>
 		<dict>
 			<key>children</key>
@@ -1157,6 +1379,13 @@
 		<dict>
 			<key>fileRef</key>
 			<string>D8A112A8C4C9573D94C389C7</string>
+			<key>isa</key>
+			<string>PBXBuildFile</string>
+		</dict>
+		<key>F2E062763700520C8949FDE5</key>
+		<dict>
+			<key>fileRef</key>
+			<string>AE56E338619E5C98ADABD232</string>
 			<key>isa</key>
 			<string>PBXBuildFile</string>
 		</dict>
@@ -1184,7 +1413,7 @@
 				<key>CODE_SIGN_STYLE</key>
 				<string>Automatic</string>
 				<key>CURRENT_PROJECT_VERSION</key>
-				<string>1</string>
+				<string>2</string>
 				<key>GENERATE_INFOPLIST_FILE</key>
 				<string>NO</string>
 				<key>INFOPLIST_FILE</key>
@@ -1195,7 +1424,7 @@
 					<string>@executable_path/Frameworks</string>
 				</array>
 				<key>MARKETING_VERSION</key>
-				<string>1.0.0</string>
+				<string>1.1.0</string>
 				<key>PRODUCT_BUNDLE_IDENTIFIER</key>
 				<string>com.KSLengYu.LiveTake</string>
 				<key>PRODUCT_NAME</key>
@@ -1216,6 +1445,19 @@
 			<string>0F973C0CFB0256E3BCCF9B72</string>
 			<key>isa</key>
 			<string>PBXBuildFile</string>
+		</dict>
+		<key>FC3427A5B71851D7B78A9E15</key>
+		<dict>
+			<key>isa</key>
+			<string>PBXFileReference</string>
+			<key>lastKnownFileType</key>
+			<string>sourcecode.swift</string>
+			<key>name</key>
+			<string>LocationPickerSheet.swift</string>
+			<key>path</key>
+			<string>LiveTake/UI/Editor/LocationPickerSheet.swift</string>
+			<key>sourceTree</key>
+			<string>&lt;group&gt;</string>
 		</dict>
 		<key>FD5F43AC9C155C28A75BC24C</key>
 		<dict>
