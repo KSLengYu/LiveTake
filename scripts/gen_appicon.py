@@ -38,11 +38,16 @@ def smoothstep(edge0: float, edge1: float, x: float) -> float:
     return t * t * (3.0 - 2.0 * t)
 
 
-def generate_icon(size: int = 1024) -> bytes:
+def generate_icon(size: int = 1024, rounded: bool = False) -> bytes:
     """Layered camera aperture + concentric Live Photo ring on dark graphite surface."""
     buf = bytearray(size * size * 4)
     cx = cy = size * 0.5
     inv_size = 1.0 / size
+    half = size * 0.5
+    aa_width = 1.5 / half
+    rim_outer = 1.0 - 1.0 / half
+    rim_inner = 1.0 - 3.5 / half
+    p = 4.6
 
     for y in range(size):
         dy = y - cy
@@ -106,22 +111,46 @@ def generate_icon(size: int = 1024) -> bytes:
                 g = g * (1.0 - dot_aa) + 118.0 * dot_aa
                 b = b * (1.0 - dot_aa) + 38.0 * dot_aa
 
+            alpha = 255
+            if rounded:
+                sx = abs(dx) / half
+                sy = abs(dy) / half
+                s = (sx ** p + sy ** p) ** (1.0 / p)
+                mask = smoothstep(1.0 + aa_width * 0.5, 1.0 - aa_width * 0.5, s)
+                if mask <= 0.0:
+                    idx = row_offset + x * 4
+                    buf[idx] = 0
+                    buf[idx + 1] = 0
+                    buf[idx + 2] = 0
+                    buf[idx + 3] = 0
+                    continue
+                rim = smoothstep(rim_inner, rim_outer, s) * 0.12
+                r = r * (1.0 - rim) + 255.0 * rim
+                g = g * (1.0 - rim) + 255.0 * rim
+                b = b * (1.0 - rim) + 255.0 * rim
+                alpha = clamp(mask * 255.0)
+
             idx = row_offset + x * 4
             buf[idx] = clamp(r)
             buf[idx + 1] = clamp(g)
             buf[idx + 2] = clamp(b)
-            buf[idx + 3] = 255
+            buf[idx + 3] = alpha
     return bytes(buf)
 
 
 if __name__ == "__main__":
-    out_path = os.path.join(
-        os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    app_icon_path = os.path.join(
+        root,
         "LiveTake",
         "Assets.xcassets",
         "AppIcon.appiconset",
         "AppIcon-1024.png",
     )
-    rgba = generate_icon(1024)
-    write_png(out_path, 1024, 1024, rgba)
-    print(f"Generated {out_path}")
+    readme_icon_path = os.path.join(root, "docs", "icon.png")
+
+    write_png(app_icon_path, 1024, 1024, generate_icon(1024, rounded=False))
+    print(f"Generated {app_icon_path}")
+
+    write_png(readme_icon_path, 512, 512, generate_icon(512, rounded=True))
+    print(f"Generated {readme_icon_path}")

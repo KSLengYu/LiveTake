@@ -1,8 +1,20 @@
-[English](README.md)
+<p align="center">
+  <img src="docs/icon.png" width="128" height="128" alt="LiveTake icon" />
+</p>
 
-# LiveTake
+<h1 align="center">LiveTake</h1>
 
-把 Google Photos 里的安卓动态照片、苹果实况和原图存回 iPhone 系统相册，保留相机 EXIF 与实况效果。零第三方依赖的纯 SwiftUI 单 Target 工程，适配 SideStore 和 LiveContainer。
+<p align="center">
+  把 Google Photos 里的安卓动态照片、苹果实况和原图存回 iPhone 系统相册，保留相机 EXIF 与实况效果。
+</p>
+
+<p align="center">
+  <a href="README.md">English</a> ·
+  <a href="https://github.com/KSLengYu/LiveTake/releases/latest">下载 IPA</a> ·
+  <a href="LICENSE">Apache-2.0</a>
+</p>
+
+零第三方依赖的纯 SwiftUI 单 Target 工程，适配 SideStore 和 LiveContainer。
 
 ## 功能
 

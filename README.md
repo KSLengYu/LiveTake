@@ -1,8 +1,20 @@
-[中文](README.zh-CN.md)
+<p align="center">
+  <img src="docs/icon.png" width="128" height="128" alt="LiveTake icon" />
+</p>
 
-# LiveTake
+<h1 align="center">LiveTake</h1>
 
-An iOS photo viewer and importer for saving Google Photos assets (Android Motion Photos, Apple Live Photos, and originals) directly to the iPhone Photos library with EXIF metadata preserved. Built as a single-target SwiftUI app with zero third-party dependencies, compatible with SideStore and LiveContainer.
+<p align="center">
+  Save Google Photos Live Photos and Android Motion Photos to iPhone Photos with EXIF intact.
+</p>
+
+<p align="center">
+  <a href="README.zh-CN.md">中文</a> ·
+  <a href="https://github.com/KSLengYu/LiveTake/releases/latest">Download IPA</a> ·
+  <a href="LICENSE">Apache-2.0</a>
+</p>
+
+Single-target SwiftUI iOS app with zero third-party dependencies, compatible with SideStore and LiveContainer.
 
 ## What it does
 
