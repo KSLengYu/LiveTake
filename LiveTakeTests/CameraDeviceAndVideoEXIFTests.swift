@@ -490,4 +490,57 @@ final class CameraDeviceAndVideoEXIFTests: XCTestCase {
         }
         XCTAssertFalse(DeviceBrandLogoService.auditBrandLogo(checkerboard).accepted)
     }
+
+    func testTimelineScrubberMathAndDateFormatting() {
+        // Row-start index alignment and clamping
+        XCTAssertEqual(TimelineScrubberMath.rowStartIndex(forProgress: 0.0, count: 10, columns: 3), 0)
+        XCTAssertEqual(TimelineScrubberMath.rowStartIndex(forProgress: 1.0, count: 10, columns: 3), 9)
+        XCTAssertEqual(TimelineScrubberMath.rowStartIndex(forProgress: -0.5, count: 10, columns: 3), 0)
+        XCTAssertEqual(TimelineScrubberMath.rowStartIndex(forProgress: 1.5, count: 10, columns: 3), 9)
+        XCTAssertEqual(TimelineScrubberMath.rowStartIndex(forProgress: 0.5, count: 0, columns: 3), 0)
+        for p in stride(from: 0.0, through: 1.0, by: 0.1) {
+            let idx = TimelineScrubberMath.rowStartIndex(forProgress: p, count: 31, columns: 3)
+            XCTAssertEqual(idx % 3, 0)
+        }
+
+        // Scroll progress normalization
+        XCTAssertEqual(TimelineScrubberMath.scrollProgress(contentMinY: 0, contentHeight: 2000, viewportHeight: 500), 0.0, accuracy: 0.001)
+        XCTAssertEqual(TimelineScrubberMath.scrollProgress(contentMinY: 40, contentHeight: 2000, viewportHeight: 500), 0.0, accuracy: 0.001)
+        XCTAssertEqual(TimelineScrubberMath.scrollProgress(contentMinY: -750, contentHeight: 2000, viewportHeight: 500), 0.5, accuracy: 0.001)
+        XCTAssertEqual(TimelineScrubberMath.scrollProgress(contentMinY: -1500, contentHeight: 2000, viewportHeight: 500), 1.0, accuracy: 0.001)
+        XCTAssertEqual(TimelineScrubberMath.scrollProgress(contentMinY: -200, contentHeight: 400, viewportHeight: 500), 0.0, accuracy: 0.001)
+
+        // Date bubble formatting
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(secondsFromGMT: 0) ?? .current
+        let now = cal.date(from: DateComponents(year: 2026, month: 12, day: 17, hour: 19, minute: 0))!
+        let todayDate = cal.date(from: DateComponents(year: 2026, month: 12, day: 17, hour: 8, minute: 30))!
+        let yesterdayDate = cal.date(from: DateComponents(year: 2026, month: 12, day: 16, hour: 21, minute: 15))!
+        let olderDate = cal.date(from: DateComponents(year: 2024, month: 8, day: 19, hour: 14, minute: 0))!
+
+        let todayBubble = TimelineScrubberMath.formattedBubbleText(for: todayDate, now: now, calendar: cal)
+        XCTAssertEqual(todayBubble.primary, "今天")
+        XCTAssertNotNil(todayBubble.secondary)
+
+        let yesterdayBubble = TimelineScrubberMath.formattedBubbleText(for: yesterdayDate, now: now, calendar: cal)
+        XCTAssertEqual(yesterdayBubble.primary, "昨天")
+        XCTAssertNotNil(yesterdayBubble.secondary)
+
+        let olderBubble = TimelineScrubberMath.formattedBubbleText(for: olderDate, now: now, calendar: cal)
+        XCTAssertEqual(olderBubble.primary, "2024年8月")
+        XCTAssertEqual(olderBubble.secondary, "19日")
+
+        let nilBubble = TimelineScrubberMath.formattedBubbleText(for: nil, now: now, calendar: cal)
+        XCTAssertEqual(nilBubble.primary, "未知日期")
+        XCTAssertNil(nilBubble.secondary)
+
+        // PhotoDetailView header title formatting
+        let detailParts = PhotoDetailView.headerTitleParts(for: todayDate, calendar: cal)
+        XCTAssertEqual(detailParts.dateLine, "2026年12月17日")
+        XCTAssertEqual(detailParts.timeLine, "08:30")
+
+        let detailNil = PhotoDetailView.headerTitleParts(for: nil, calendar: cal)
+        XCTAssertEqual(detailNil.dateLine, "照片详情")
+        XCTAssertNil(detailNil.timeLine)
+    }
 }

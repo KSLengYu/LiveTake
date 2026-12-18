@@ -372,7 +372,7 @@
 				<key>CODE_SIGN_STYLE</key>
 				<string>Automatic</string>
 				<key>CURRENT_PROJECT_VERSION</key>
-				<string>2</string>
+				<string>3</string>
 				<key>GENERATE_INFOPLIST_FILE</key>
 				<string>NO</string>
 				<key>INFOPLIST_FILE</key>
@@ -383,7 +383,7 @@
 					<string>@executable_path/Frameworks</string>
 				</array>
 				<key>MARKETING_VERSION</key>
-				<string>1.1.0</string>
+				<string>1.1.1</string>
 				<key>PRODUCT_BUNDLE_IDENTIFIER</key>
 				<string>com.KSLengYu.LiveTake</string>
 				<key>PRODUCT_NAME</key>
@@ -856,6 +856,7 @@
 				<string>830279FD793E56C498E671F3</string>
 				<string>9D074201F9DE5890A1138A7D</string>
 				<string>D8A112A8C4C9573D94C389C7</string>
+				<string>D3BD32C680BF5E2F98CABD5F</string>
 				<string>0B82B637B9A159BFB9A481A1</string>
 				<string>0F973C0CFB0256E3BCCF9B72</string>
 				<string>F5D6ED9BA4985800B06DC6C5</string>
@@ -894,6 +895,13 @@
 			<string>LiveTake/Core/Media/CustomDeviceImageStore.swift</string>
 			<key>sourceTree</key>
 			<string>&lt;group&gt;</string>
+		</dict>
+		<key>AE7176EB9B385D38A0DB6B6F</key>
+		<dict>
+			<key>fileRef</key>
+			<string>D3BD32C680BF5E2F98CABD5F</string>
+			<key>isa</key>
+			<string>PBXBuildFile</string>
 		</dict>
 		<key>AF60550EF43F5459A50260EF</key>
 		<dict>
@@ -987,6 +995,7 @@
 				<string>9DADC1BC7F3A5FBB9690A4A0</string>
 				<string>E55086685CC85E3982B4D183</string>
 				<string>ED8E58FA2C6F5D55AF36E5AD</string>
+				<string>AE7176EB9B385D38A0DB6B6F</string>
 				<string>344BF0B36D5853F5AB324DF3</string>
 				<string>F99A258F033E5CDDA561BBAC</string>
 				<string>215CF209320F5A1FAEFC168C</string>
@@ -1230,6 +1239,19 @@
 			<key>productType</key>
 			<string>com.apple.product-type.application</string>
 		</dict>
+		<key>D3BD32C680BF5E2F98CABD5F</key>
+		<dict>
+			<key>isa</key>
+			<string>PBXFileReference</string>
+			<key>lastKnownFileType</key>
+			<string>sourcecode.swift</string>
+			<key>name</key>
+			<string>TimelineScrubberView.swift</string>
+			<key>path</key>
+			<string>LiveTake/UI/Library/TimelineScrubberView.swift</string>
+			<key>sourceTree</key>
+			<string>&lt;group&gt;</string>
+		</dict>
 		<key>D4873CC1756954B5ADF08FF6</key>
 		<dict>
 			<key>fileRef</key>
@@ -1413,7 +1435,7 @@
 				<key>CODE_SIGN_STYLE</key>
 				<string>Automatic</string>
 				<key>CURRENT_PROJECT_VERSION</key>
-				<string>2</string>
+				<string>3</string>
 				<key>GENERATE_INFOPLIST_FILE</key>
 				<string>NO</string>
 				<key>INFOPLIST_FILE</key>
@@ -1424,7 +1446,7 @@
 					<string>@executable_path/Frameworks</string>
 				</array>
 				<key>MARKETING_VERSION</key>
-				<string>1.1.0</string>
+				<string>1.1.1</string>
 				<key>PRODUCT_BUNDLE_IDENTIFIER</key>
 				<string>com.KSLengYu.LiveTake</string>
 				<key>PRODUCT_NAME</key>

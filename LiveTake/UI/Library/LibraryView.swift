@@ -19,6 +19,16 @@ private struct LibraryContentView: View {
     @State private var isSelecting = false
     @State private var selectedIDs: Set<String> = []
     @State private var showBatchDeleteConfirm = false
+    @State private var scrollProgress: Double = 0
+    @State private var isScrubbingTimeline = false
+    @State private var showTimelineBubble = false
+    @State private var timelineHideTask: Task<Void, Never>?
+
+    private var shouldShowTimelineScrubber: Bool {
+        !isSelecting
+            && !(store.selectedFilter == .byDevice && store.selectedDeviceName == nil)
+            && store.assets.count >= 24
+    }
 
     private var columnCount: Int {
         sizeClass == .regular ? 5 : 3
@@ -55,7 +65,7 @@ private struct LibraryContentView: View {
             }
             .navigationTitle(currentTitle)
             .navigationBarTitleDisplayMode(.large)
-            .toolbar(isSelecting ? .hidden : .visible, for: .tabBar)
+            .toolbar((isSelecting || selectedAsset != nil) ? .hidden : .visible, for: .tabBar)
             .toolbar {
                 if store.authorizationStatus == .authorized || store.authorizationStatus == .limited {
                     if isSelecting {
@@ -164,113 +174,190 @@ private struct LibraryContentView: View {
     }
 
     private var authorizedContent: some View {
-        ScrollView {
-            VStack(spacing: 10) {
-                Picker("筛选照片类型", selection: $store.selectedFilter) {
-                    ForEach(LibraryFilter.allCases) { filter in
-                        Text(filter.rawValue).tag(filter)
-                    }
-                }
-                .pickerStyle(.segmented)
-                .padding(.horizontal, 16)
-                .padding(.top, 4)
-                .onChange(of: store.selectedFilter) { _, newFilter in
-                    isSelecting = false
-                    selectedIDs.removeAll()
-                    store.selectedDeviceName = nil
-                    if newFilter == .byDevice {
-                        store.startDeviceIndexingIfNeeded()
-                    }
-                    store.reloadAssets()
-                }
-
-                if store.selectedFilter == .byDevice && store.selectedDeviceName == nil {
-                    deviceCategoriesSection
-                } else {
-                    if store.selectedFilter == .byDevice, let deviceName = store.selectedDeviceName {
-                        selectedDeviceHeader(deviceName: deviceName)
-                    }
-
-                    if store.assets.isEmpty {
-                        ContentUnavailableView {
-                            Label(emptyTitle, systemImage: "photo.on.rectangle.angled")
-                        } description: {
-                            Text(emptyDescription)
-                        } actions: {
-                            Button("前往导入") {
-                                appState.selectedTab = .importHub
+        GeometryReader { outerGeo in
+            ScrollViewReader { scrollProxy in
+                ZStack(alignment: .trailing) {
+                    ScrollView {
+                        VStack(spacing: 10) {
+                            Picker("筛选照片类型", selection: $store.selectedFilter) {
+                                ForEach(LibraryFilter.allCases) { filter in
+                                    Text(filter.rawValue).tag(filter)
+                                }
                             }
-                            .buttonStyle(.borderedProminent)
-                        }
-                        .padding(.top, 48)
-                    } else {
-                        let px = thumbnailPixelSize
-                        LazyVGrid(columns: columns, spacing: DesignTokens.gridSpacing) {
-                            ForEach(store.assets, id: \.localIdentifier) { asset in
-                                let id = asset.localIdentifier
-                                PhotoGridCell(
-                                    asset: asset,
-                                    store: store,
-                                    targetPixelSize: px,
-                                    isSelecting: isSelecting,
-                                    isSelected: selectedIDs.contains(id)
-                                )
-                                .equatable()
-                                .onTapGesture {
-                                    if isSelecting {
-                                        if selectedIDs.contains(id) {
-                                            selectedIDs.remove(id)
-                                        } else {
-                                            selectedIDs.insert(id)
+                            .pickerStyle(.segmented)
+                            .padding(.horizontal, 16)
+                            .padding(.top, 4)
+                            .onChange(of: store.selectedFilter) { _, newFilter in
+                                isSelecting = false
+                                selectedIDs.removeAll()
+                                store.selectedDeviceName = nil
+                                resetTimelineScrubber()
+                                if newFilter == .byDevice {
+                                    store.startDeviceIndexingIfNeeded()
+                                }
+                                store.reloadAssets()
+                            }
+
+                            if store.selectedFilter == .byDevice && store.selectedDeviceName == nil {
+                                deviceCategoriesSection
+                            } else {
+                                if store.selectedFilter == .byDevice, let deviceName = store.selectedDeviceName {
+                                    selectedDeviceHeader(deviceName: deviceName)
+                                }
+
+                                if store.assets.isEmpty {
+                                    ContentUnavailableView {
+                                        Label(emptyTitle, systemImage: "photo.on.rectangle.angled")
+                                    } description: {
+                                        Text(emptyDescription)
+                                    } actions: {
+                                        Button("前往导入") {
+                                            appState.selectedTab = .importHub
                                         }
-                                    } else {
-                                        selectedAsset = asset
+                                        .buttonStyle(.borderedProminent)
                                     }
-                                }
-                                .contextMenu {
-                                    Button {
-                                        selectedAsset = asset
-                                    } label: {
-                                        Label("查看详情与 EXIF", systemImage: "info.circle")
+                                    .padding(.top, 48)
+                                } else {
+                                    let px = thumbnailPixelSize
+                                    LazyVGrid(columns: columns, spacing: DesignTokens.gridSpacing) {
+                                        ForEach(store.assets, id: \.localIdentifier) { asset in
+                                            let id = asset.localIdentifier
+                                            PhotoGridCell(
+                                                asset: asset,
+                                                store: store,
+                                                targetPixelSize: px,
+                                                isSelecting: isSelecting,
+                                                isSelected: selectedIDs.contains(id)
+                                            )
+                                            .equatable()
+                                            .id(id)
+                                            .onTapGesture {
+                                                if isSelecting {
+                                                    if selectedIDs.contains(id) {
+                                                        selectedIDs.remove(id)
+                                                    } else {
+                                                        selectedIDs.insert(id)
+                                                    }
+                                                } else {
+                                                    selectedAsset = asset
+                                                }
+                                            }
+                                            .contextMenu {
+                                                Button {
+                                                    selectedAsset = asset
+                                                } label: {
+                                                    Label("查看详情与 EXIF", systemImage: "info.circle")
+                                                }
+                                                Button {
+                                                    Task { try? await store.toggleFavorite(asset) }
+                                                } label: {
+                                                    Label(asset.isFavorite ? "取消收藏" : "收藏", systemImage: asset.isFavorite ? "heart.slash" : "heart")
+                                                }
+                                                Button {
+                                                    isSelecting = true
+                                                    selectedIDs.insert(id)
+                                                } label: {
+                                                    Label("多选管理", systemImage: "checkmark.circle")
+                                                }
+                                            }
+                                        }
                                     }
-                                    Button {
-                                        Task { try? await store.toggleFavorite(asset) }
-                                    } label: {
-                                        Label(asset.isFavorite ? "取消收藏" : "收藏", systemImage: asset.isFavorite ? "heart.slash" : "heart")
+                                    .overlay {
+                                        if isSelecting && !store.assets.isEmpty {
+                                            GridDragSelectOverlay(
+                                                assetIDs: store.assets.map(\.localIdentifier),
+                                                columns: columnCount,
+                                                spacing: DesignTokens.gridSpacing,
+                                                selectedIDs: $selectedIDs
+                                            )
+                                        }
                                     }
-                                    Button {
-                                        isSelecting = true
-                                        selectedIDs.insert(id)
-                                    } label: {
-                                        Label("多选管理", systemImage: "checkmark.circle")
+                                    .onAppear {
+                                        let pxSize = CGSize(width: px, height: px)
+                                        store.preheatThumbnails(for: Array(store.assets.prefix(60)), targetSize: pxSize)
                                     }
                                 }
                             }
                         }
-                        .overlay {
-                            if isSelecting && !store.assets.isEmpty {
-                                GridDragSelectOverlay(
-                                    assetIDs: store.assets.map(\.localIdentifier),
-                                    columns: columnCount,
-                                    spacing: DesignTokens.gridSpacing,
-                                    selectedIDs: $selectedIDs
+                        .background(
+                            GeometryReader { contentGeo in
+                                Color.clear.preference(
+                                    key: LibraryScrollFrameKey.self,
+                                    value: contentGeo.frame(in: .named("libraryScroll"))
                                 )
                             }
+                        )
+                    }
+                    .scrollIndicators(shouldShowTimelineScrubber ? .hidden : .automatic)
+                    .refreshable {
+                        store.reloadAlbums()
+                        if store.selectedFilter == .byDevice {
+                            store.startDeviceIndexingIfNeeded(force: true)
                         }
-                        .onAppear {
-                            let pxSize = CGSize(width: px, height: px)
-                            store.preheatThumbnails(for: Array(store.assets.prefix(60)), targetSize: pxSize)
+                        store.reloadAssets()
+                    }
+                    .onPreferenceChange(LibraryScrollFrameKey.self) { contentFrame in
+                        guard !isScrubbingTimeline && shouldShowTimelineScrubber else { return }
+                        let newProgress = TimelineScrubberMath.scrollProgress(
+                            contentMinY: contentFrame.minY,
+                            contentHeight: contentFrame.height,
+                            viewportHeight: outerGeo.size.height
+                        )
+                        if abs(newProgress - scrollProgress) > 0.002 {
+                            scrollProgress = newProgress
+                            showTimelineBubble = true
+                            scheduleTimelineBubbleHide(delaySeconds: 1.4)
                         }
                     }
+
+                    if shouldShowTimelineScrubber {
+                        TimelineScrubberOverlay(
+                            assets: store.assets,
+                            columns: columnCount,
+                            progress: $scrollProgress,
+                            isScrubbing: $isScrubbingTimeline,
+                            isShowingBubble: showTimelineBubble,
+                            onScrubToIndex: { index in
+                                guard store.assets.indices.contains(index) else { return }
+                                scrollProxy.scrollTo(store.assets[index].localIdentifier, anchor: .top)
+                            },
+                            onScrubEnded: { finalIndex in
+                                showTimelineBubble = true
+                                scheduleTimelineBubbleHide(delaySeconds: 1.2)
+                                guard !store.assets.isEmpty else { return }
+                                let clamped = min(store.assets.count - 1, max(0, finalIndex))
+                                let lower = max(0, clamped - 9)
+                                let upper = min(store.assets.count, clamped + 45)
+                                let px = thumbnailPixelSize
+                                store.preheatThumbnails(
+                                    for: Array(store.assets[lower..<upper]),
+                                    targetSize: CGSize(width: px, height: px)
+                                )
+                            }
+                        )
+                    }
                 }
+                .coordinateSpace(name: "libraryScroll")
             }
         }
-        .refreshable {
-            store.reloadAlbums()
-            if store.selectedFilter == .byDevice {
-                store.startDeviceIndexingIfNeeded(force: true)
+    }
+
+    private func resetTimelineScrubber() {
+        timelineHideTask?.cancel()
+        timelineHideTask = nil
+        scrollProgress = 0
+        isScrubbingTimeline = false
+        showTimelineBubble = false
+    }
+
+    private func scheduleTimelineBubbleHide(delaySeconds: Double) {
+        timelineHideTask?.cancel()
+        timelineHideTask = Task {
+            try? await Task.sleep(nanoseconds: UInt64(delaySeconds * 1_000_000_000))
+            guard !Task.isCancelled, !isScrubbingTimeline else { return }
+            withAnimation(.easeOut(duration: 0.25)) {
+                showTimelineBubble = false
             }
-            store.reloadAssets()
         }
     }
 
@@ -324,6 +411,7 @@ private struct LibraryContentView: View {
                             isSelecting = false
                             selectedIDs.removeAll()
                             store.selectedDeviceName = bucket.device.displayName
+                            resetTimelineScrubber()
                             store.reloadAssets()
                         } label: {
                             DeviceBucketCard(
@@ -365,6 +453,7 @@ private struct LibraryContentView: View {
                 isSelecting = false
                 selectedIDs.removeAll()
                 store.selectedDeviceName = nil
+                resetTimelineScrubber()
                 store.reloadAssets()
             } label: {
                 Label("全部设备", systemImage: "chevron.left")
@@ -382,6 +471,7 @@ private struct LibraryContentView: View {
             Button {
                 store.selectedAlbumIdentifier = nil
                 store.selectedDeviceName = nil
+                resetTimelineScrubber()
                 store.reloadAssets()
             } label: {
                 Label("所有照片", systemImage: store.selectedAlbumIdentifier == nil ? "checkmark" : "photo.stack")
@@ -394,6 +484,7 @@ private struct LibraryContentView: View {
                         store.selectedAlbumIdentifier = album.localIdentifier
                         store.selectedDeviceName = nil
                         store.selectedFilter = .all
+                        resetTimelineScrubber()
                         store.reloadAssets()
                     } label: {
                         Label(
@@ -454,6 +545,13 @@ private struct LibraryContentView: View {
         default:
             return "试试切换筛选条件，或从“导入”页添加 Google Photos 照片。"
         }
+    }
+}
+
+private struct LibraryScrollFrameKey: PreferenceKey {
+    static var defaultValue: CGRect = .zero
+    static func reduce(value: inout CGRect, nextValue: () -> CGRect) {
+        value = nextValue()
     }
 }
 

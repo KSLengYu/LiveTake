@@ -29,10 +29,13 @@ struct LivePhotoPlayerView: UIViewRepresentable {
         if uiView.livePhoto !== livePhoto {
             uiView.livePhoto = livePhoto
         }
-        if isPlaying && !context.coordinator.currentlyPlaying {
-            uiView.startPlayback(with: .full)
-        } else if !isPlaying && context.coordinator.currentlyPlaying {
-            uiView.stopPlayback()
+        if isPlaying != context.coordinator.lastAppliedPlaying {
+            context.coordinator.lastAppliedPlaying = isPlaying
+            if isPlaying && !context.coordinator.currentlyPlaying {
+                uiView.startPlayback(with: .full)
+            } else if !isPlaying && context.coordinator.currentlyPlaying {
+                uiView.stopPlayback()
+            }
         }
     }
 
@@ -47,6 +50,7 @@ struct LivePhotoPlayerView: UIViewRepresentable {
     final class Coordinator: NSObject, PHLivePhotoViewDelegate {
         @Binding var isPlaying: Bool
         var currentlyPlaying = false
+        var lastAppliedPlaying = false
 
         init(isPlaying: Binding<Bool>) {
             _isPlaying = isPlaying
@@ -54,6 +58,7 @@ struct LivePhotoPlayerView: UIViewRepresentable {
 
         func livePhotoView(_ livePhotoView: PHLivePhotoView, willBeginPlaybackWith playbackStyle: PHLivePhotoViewPlaybackStyle) {
             currentlyPlaying = true
+            lastAppliedPlaying = true
             DispatchQueue.main.async {
                 self.isPlaying = true
             }
@@ -61,6 +66,7 @@ struct LivePhotoPlayerView: UIViewRepresentable {
 
         func livePhotoView(_ livePhotoView: PHLivePhotoView, didEndPlaybackWith playbackStyle: PHLivePhotoViewPlaybackStyle) {
             currentlyPlaying = false
+            lastAppliedPlaying = false
             DispatchQueue.main.async {
                 self.isPlaying = false
             }
